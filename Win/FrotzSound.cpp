@@ -1060,7 +1060,8 @@ typedef enum SPEVENTENUM {} SPEVENTENUM;
 typedef enum SPDATAKEYLOCATION {} SPDATAKEYLOCATION;
 
 typedef enum SPEAKFLAGS {
-  SPF_ASYNC = (1L<<0)
+  SPF_ASYNC = (1L<<0),
+  SPF_PURGEBEFORESPEAK = (1L<<1),
 } SPEAKFLAGS;
 
 MIDL_INTERFACE("5EFF4AEF-8487-11D2-961C-00C04F8EE628")
@@ -1256,8 +1257,6 @@ TextToSpeech& TextToSpeech::GetSpeechEngine(void)
 // Constructor
 TextToSpeech::TextToSpeech()
 {
-  m_available = NotTested;
-  m_initialized = false;
 }
 
 // Destructor
@@ -1345,5 +1344,19 @@ void TextToSpeech::Update(LPCSTR voice, int speed)
 void TextToSpeech::Speak(LPCWSTR speech)
 {
   if (m_voice != NULL)
-    m_voice->Speak(speech,SPF_ASYNC,NULL);
+  {
+    DWORD flags = SPF_ASYNC;
+    if (m_purge)
+    {
+      flags |= SPF_PURGEBEFORESPEAK;
+      m_purge = false;
+    }
+    m_voice->Speak(speech,flags,NULL);
+  }
+}
+
+// Set the purge flag
+void TextToSpeech::PurgeNext(void)
+{
+  m_purge = true;
 }

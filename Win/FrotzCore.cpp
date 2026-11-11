@@ -697,6 +697,7 @@ extern "C" zchar os_read_line(int max, zchar *buf, int timeout, int width, int c
           {
             // Terminate the current input
             theApp.SetExitPause(false);
+            theApp.PurgeNextSpeak();
             theWnd->DrawInput(buf,pos,point,width,false);
 
             if ((c == ZC_SINGLE_CLICK) || (c == ZC_DOUBLE_CLICK))
@@ -856,6 +857,7 @@ extern "C" zchar os_read_key(int timeout, int cursor)
       {
       case FrotzWnd::Input::ZcodeKey:
         theApp.SetExitPause(false);
+        theApp.PurgeNextSpeak();
 
         if ((input.in == ZC_SINGLE_CLICK) || (input.in == ZC_DOUBLE_CLICK))
         {
@@ -1316,18 +1318,23 @@ extern "C" int os_random_seed(void)
  */
 extern "C" void os_restart_game(int stage)
 {
-  // Show Beyond Zork's title screen
-  if ((stage == RESTART_BEGIN) && (story_id == BEYOND_ZORK))
+  if (stage == RESTART_BEGIN)
   {
-    int w,h;
-    if (os_picture_data(1,&h,&w))
-    {
-      CRect size;
-      theWnd->GetClientRect(size);
-      theWnd->FillSolid(size,RGB(0,0,0));
+    theApp.PurgeNextSpeak();
 
-      os_draw_picture(1,1,1);
-      os_read_key(0,0);
+    // Show Beyond Zork's title screen
+    if (story_id == BEYOND_ZORK)
+    {
+      int w,h;
+      if (os_picture_data(1,&h,&w))
+      {
+        CRect size;
+        theWnd->GetClientRect(size);
+        theWnd->FillSolid(size,RGB(0,0,0));
+
+        os_draw_picture(1,1,1);
+        os_read_key(0,0);
+      }
     }
   }
 }

@@ -227,6 +227,7 @@ public:
   void Destroy(void);
   void Update(LPCSTR voice, int speed);
   void Speak(LPCWSTR speech);
+  void PurgeNext(void);
 
 protected:
   TextToSpeech();
@@ -241,8 +242,9 @@ protected:
     SAPI5
   };
 
-  Available m_available;
-  bool m_initialized;
+  Available m_available = NotTested;
+  bool m_initialized = false;
+  bool m_purge = false;
 
   CComPtr<ISpVoice> m_voice;
 };

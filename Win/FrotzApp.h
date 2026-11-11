@@ -194,6 +194,8 @@ public:
   void ScrollbackRemove(int remove);
   // Speak text added to the scrollback buffer
   void SpeakText(void);
+  // The next spoken text will purge any currently being spoken
+  void PurgeNextSpeak(void);
 
   // Check if the interpreter wants to restart
   void CheckRestart(void);

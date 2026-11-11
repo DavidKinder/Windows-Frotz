@@ -102,6 +102,7 @@ void FrotzApp::Initialize(void)
     theWnd->Initialize();
 
   m_scrollback.SetSize(0,8192);
+  m_spokenIndex = 0;
   m_startTime = CTime::GetCurrentTime();
   m_lastMsgPump = ::GetTickCount();
 }
@@ -1208,6 +1209,13 @@ void FrotzApp::ScrollbackRemove(int remove)
   if (size < 0)
     size = 0;
   m_scrollback.SetSize(size,8192);
+
+  if (m_spokenIndex > 0)
+  {
+    m_spokenIndex -= remove;
+    if (m_spokenIndex < 0)
+      m_spokenIndex = 0;
+  }
 }
 
 // Speak text added to the scrollback buffer
@@ -1243,6 +1251,13 @@ void FrotzApp::SpeakText(void)
     }
     m_spokenIndex = m_scrollback.GetSize();
   }
+}
+
+// The next spoken text will purge any currently being spoken
+void FrotzApp::PurgeNextSpeak(void)
+{
+  if (m_speak)
+    TextToSpeech::GetSpeechEngine().PurgeNext();
 }
 
 // Check if the interpreter wants to restart
@@ -1453,6 +1468,7 @@ void FrotzApp::OnViewOptions()
     m_iFiction = (Show_iFiction)startup.m_iFiction;
 
     // Update the speech settings
+    bool wasSpeaking = m_speak;
     bool speechUpdate = false;
     if (speech.m_voice != m_speechVoice)
       speechUpdate = true;
@@ -1461,7 +1477,9 @@ void FrotzApp::OnViewOptions()
     m_speak = (speech.m_speak ? true : false);
     m_speechVoice = speech.m_voice;
     m_speechRate = speech.m_rate;
-    if (speechUpdate)
+    if (wasSpeaking && !m_speak)
+      TextToSpeech::GetSpeechEngine().Destroy();
+    else if (speechUpdate)
       TextToSpeech::GetSpeechEngine().Update(m_speechVoice,m_speechRate);
 
     // Update the font settings, if changed
